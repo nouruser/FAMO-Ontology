@@ -1,0 +1,594 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF
+    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+    xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+    xmlns:fam="http://www.example.org/financial-asset-management#"
+    xml:base="http://www.example.org/financial-asset-management">
+
+    <!-- =========================================================== -->
+    <!--   Vocabulary Declaration                                      -->
+    <!-- =========================================================== -->
+
+    <!-- This schema uses pure RDFS only (no OWL constructs).         -->
+    <!-- Disjointness, cardinality, and enumerations are expressed     -->
+    <!-- as rdfs:comments since RDFS has no built-in support for them. -->
+
+
+    <!-- =========================================================== -->
+    <!--   Core Classes                                                -->
+    <!-- =========================================================== -->
+
+    <rdfs:Class rdf:about="http://www.example.org/financial-asset-management#FinancialAsset">
+        <rdfs:label xml:lang="en">Financial Asset</rdfs:label>
+        <rdfs:comment xml:lang="en">
+            An abstract root class for all investable instruments.
+            It defines intrinsic metadata independent of any owner or portfolio context.
+            Four concrete subclasses specialise it: EquityInstrument, DebtInstrument,
+            DerivativeInstrument, and AlternativeAsset.
+            Note (RDFS): subclasses are intended to be mutually exclusive,
+            though disjointness cannot be enforced in plain RDFS.
+        </rdfs:comment>
+    </rdfs:Class>
+
+    <rdfs:Class rdf:about="http://www.example.org/financial-asset-management#EquityInstrument">
+        <rdfs:label xml:lang="en">Equity Instrument</rdfs:label>
+        <rdfs:comment xml:lang="en">
+            A financial asset representing an ownership stake in a company.
+            Intended to be disjoint with DebtInstrument, DerivativeInstrument,
+            and AlternativeAsset (not enforceable in RDFS).
+            Examples: common shares, preferred shares, ETFs, REITs.
+        </rdfs:comment>
+        <rdfs:subClassOf rdf:resource="http://www.example.org/financial-asset-management#FinancialAsset"/>
+    </rdfs:Class>
+
+    <rdfs:Class rdf:about="http://www.example.org/financial-asset-management#DebtInstrument">
+        <rdfs:label xml:lang="en">Debt Instrument</rdfs:label>
+        <rdfs:comment xml:lang="en">
+            A fixed-income asset representing a creditor relationship between an investor
+            and an issuer. Captures coupon payments and repayment at maturity.
+            Intended to be disjoint with EquityInstrument, DerivativeInstrument,
+            and AlternativeAsset (not enforceable in RDFS).
+            Examples: government bonds, corporate bonds, T-bills, MBS.
+        </rdfs:comment>
+        <rdfs:subClassOf rdf:resource="http://www.example.org/financial-asset-management#FinancialAsset"/>
+    </rdfs:Class>
+
+    <rdfs:Class rdf:about="http://www.example.org/financial-asset-management#DerivativeInstrument">
+        <rdfs:label xml:lang="en">Derivative Instrument</rdfs:label>
+        <rdfs:comment xml:lang="en">
+            A financial instrument whose value is derived from an underlying asset,
+            rate, or index. Models contingent claims and contractual payoff structures.
+            Intended to be disjoint with EquityInstrument, DebtInstrument,
+            and AlternativeAsset (not enforceable in RDFS).
+            Examples: options, futures, interest rate swaps, forwards.
+        </rdfs:comment>
+        <rdfs:subClassOf rdf:resource="http://www.example.org/financial-asset-management#FinancialAsset"/>
+    </rdfs:Class>
+
+    <rdfs:Class rdf:about="http://www.example.org/financial-asset-management#AlternativeAsset">
+        <rdfs:label xml:lang="en">Alternative Asset</rdfs:label>
+        <rdfs:comment xml:lang="en">
+            An investable instrument outside traditional listed markets.
+            Typically lower liquidity and carries an illiquidity premium.
+            Intended to be disjoint with EquityInstrument, DebtInstrument,
+            and DerivativeInstrument (not enforceable in RDFS).
+            Examples: private equity, real estate funds, hedge funds, commodities.
+        </rdfs:comment>
+        <rdfs:subClassOf rdf:resource="http://www.example.org/financial-asset-management#FinancialAsset"/>
+    </rdfs:Class>
+
+    <rdfs:Class rdf:about="http://www.example.org/financial-asset-management#Price">
+        <rdfs:label xml:lang="en">Price</rdfs:label>
+        <rdfs:comment xml:lang="en">
+            A time-stamped market or model price observation associated with a
+            specific financial asset. The type of price is one of:
+            ClosingPrice, MidPrice, ModelPrice, NAV (controlled vocabulary).
+        </rdfs:comment>
+    </rdfs:Class>
+
+    <rdfs:Class rdf:about="http://www.example.org/financial-asset-management#ValuationModel">
+        <rdfs:label xml:lang="en">Valuation Model</rdfs:label>
+        <rdfs:comment xml:lang="en">
+            A formal pricing methodology applied to a financial asset to compute
+            its fair or intrinsic value at a given date. Model type is one of:
+            DCF, BlackScholes, NAVComputation (controlled vocabulary).
+        </rdfs:comment>
+    </rdfs:Class>
+
+    <rdfs:Class rdf:about="http://www.example.org/financial-asset-management#Portfolio">
+        <rdfs:label xml:lang="en">Portfolio</rdfs:label>
+        <rdfs:comment xml:lang="en">
+            A managed collection of holdings governed by an InvestmentMandate
+            and benchmarked against a reference index. Primary unit of performance
+            measurement and regulatory reporting.
+        </rdfs:comment>
+    </rdfs:Class>
+
+    <rdfs:Class rdf:about="http://www.example.org/financial-asset-management#Holding">
+        <rdfs:label xml:lang="en">Holding</rdfs:label>
+        <rdfs:comment xml:lang="en">
+            A specific ownership position in a FinancialAsset within a Portfolio
+            at a given point in time. Captures dynamic state for P&amp;L computation
+            and weight attribution.
+            Note: a Holding must reference exactly one FinancialAsset
+            (cardinality constraint, not enforceable in RDFS).
+        </rdfs:comment>
+    </rdfs:Class>
+
+    <rdfs:Class rdf:about="http://www.example.org/financial-asset-management#PerformanceRecord">
+        <rdfs:label xml:lang="en">Performance Record</rdfs:label>
+        <rdfs:comment xml:lang="en">
+            A temporal snapshot of a portfolio's return and risk-adjusted metrics
+            over a defined reporting period. Supports periodic reporting and
+            longitudinal performance attribution.
+            Examples: monthly gross return, annualised net return, Sharpe ratio, max drawdown.
+        </rdfs:comment>
+    </rdfs:Class>
+
+    <rdfs:Class rdf:about="http://www.example.org/financial-asset-management#CorporateAction">
+        <rdfs:label xml:lang="en">Corporate Action</rdfs:label>
+        <rdfs:comment xml:lang="en">
+            An issuer-initiated event affecting the economic or structural
+            characteristics of a financial instrument. Action type is one of:
+            StockSplit, CashDividend, RightsIssue, MergerAndAcquisition, SpinOff
+            (controlled vocabulary).
+        </rdfs:comment>
+    </rdfs:Class>
+
+    <rdfs:Class rdf:about="http://www.example.org/financial-asset-management#RegulatoryFramework">
+        <rdfs:label xml:lang="en">Regulatory Framework</rdfs:label>
+        <rdfs:comment xml:lang="en">
+            A legal or regulatory regime applicable to a portfolio, specifying
+            jurisdiction, reporting obligations, and effective compliance date.
+            Examples: UCITS, MiFID II, AIFMD, SEC reporting requirements.
+        </rdfs:comment>
+    </rdfs:Class>
+
+
+    <!-- =========================================================== -->
+    <!--   Supporting Classes                                          -->
+    <!-- =========================================================== -->
+
+    <rdfs:Class rdf:about="http://www.example.org/financial-asset-management#CashAccount">
+        <rdfs:label xml:lang="en">Cash Account</rdfs:label>
+        <rdfs:comment xml:lang="en">
+            Represents the settlement and liquidity cash account associated
+            with a Portfolio.
+        </rdfs:comment>
+    </rdfs:Class>
+
+    <rdfs:Class rdf:about="http://www.example.org/financial-asset-management#AuditTrail">
+        <rdfs:label xml:lang="en">Audit Trail</rdfs:label>
+        <rdfs:comment xml:lang="en">
+            Audit and provenance records triggered by financial asset events.
+        </rdfs:comment>
+    </rdfs:Class>
+
+    <rdfs:Class rdf:about="http://www.example.org/financial-asset-management#InvestmentMandate">
+        <rdfs:label xml:lang="en">Investment Mandate</rdfs:label>
+        <rdfs:comment xml:lang="en">
+            Encodes the investment objectives, constraints, and benchmark index
+            that govern a Portfolio.
+        </rdfs:comment>
+    </rdfs:Class>
+
+
+    <!-- =========================================================== -->
+    <!--   Controlled Vocabulary — Price Types                         -->
+    <!-- =========================================================== -->
+
+    <fam:PriceType rdf:about="http://www.example.org/financial-asset-management#ClosingPrice">
+        <rdfs:label xml:lang="en">Closing Price</rdfs:label>
+        <rdfs:comment xml:lang="en">The official closing market price at end of trading session.</rdfs:comment>
+        <rdf:type rdf:resource="http://www.example.org/financial-asset-management#PriceType"/>
+    </fam:PriceType>
+
+    <fam:PriceType rdf:about="http://www.example.org/financial-asset-management#MidPrice">
+        <rdfs:label xml:lang="en">Mid Price</rdfs:label>
+        <rdfs:comment xml:lang="en">The midpoint between bid and ask prices.</rdfs:comment>
+        <rdf:type rdf:resource="http://www.example.org/financial-asset-management#PriceType"/>
+    </fam:PriceType>
+
+    <fam:PriceType rdf:about="http://www.example.org/financial-asset-management#ModelPrice">
+        <rdfs:label xml:lang="en">Model Price</rdfs:label>
+        <rdfs:comment xml:lang="en">A theoretical price computed from a valuation model.</rdfs:comment>
+        <rdf:type rdf:resource="http://www.example.org/financial-asset-management#PriceType"/>
+    </fam:PriceType>
+
+    <fam:PriceType rdf:about="http://www.example.org/financial-asset-management#NAVPrice">
+        <rdfs:label xml:lang="en">Net Asset Value (NAV)</rdfs:label>
+        <rdfs:comment xml:lang="en">Net asset value per unit of a fund or structured vehicle.</rdfs:comment>
+        <rdf:type rdf:resource="http://www.example.org/financial-asset-management#PriceType"/>
+    </fam:PriceType>
+
+    <rdfs:Class rdf:about="http://www.example.org/financial-asset-management#PriceType">
+        <rdfs:label xml:lang="en">Price Type</rdfs:label>
+        <rdfs:comment xml:lang="en">
+            Controlled vocabulary for price observation categories.
+            Members: ClosingPrice, MidPrice, ModelPrice, NAVPrice.
+        </rdfs:comment>
+    </rdfs:Class>
+
+
+    <!-- =========================================================== -->
+    <!--   Controlled Vocabulary — Model Types                         -->
+    <!-- =========================================================== -->
+
+    <rdfs:Class rdf:about="http://www.example.org/financial-asset-management#ModelType">
+        <rdfs:label xml:lang="en">Model Type</rdfs:label>
+        <rdfs:comment xml:lang="en">
+            Controlled vocabulary for valuation model types.
+            Members: DCF, BlackScholes, NAVComputation.
+        </rdfs:comment>
+    </rdfs:Class>
+
+    <fam:ModelType rdf:about="http://www.example.org/financial-asset-management#DCF">
+        <rdfs:label xml:lang="en">Discounted Cash Flow (DCF)</rdfs:label>
+        <rdfs:comment xml:lang="en">Valuation based on present value of projected future cash flows.</rdfs:comment>
+        <rdf:type rdf:resource="http://www.example.org/financial-asset-management#ModelType"/>
+    </fam:ModelType>
+
+    <fam:ModelType rdf:about="http://www.example.org/financial-asset-management#BlackScholes">
+        <rdfs:label xml:lang="en">Black-Scholes</rdfs:label>
+        <rdfs:comment xml:lang="en">Option pricing model based on the Black-Scholes-Merton formula.</rdfs:comment>
+        <rdf:type rdf:resource="http://www.example.org/financial-asset-management#ModelType"/>
+    </fam:ModelType>
+
+    <fam:ModelType rdf:about="http://www.example.org/financial-asset-management#NAVComputation">
+        <rdfs:label xml:lang="en">NAV Computation</rdfs:label>
+        <rdfs:comment xml:lang="en">Net asset value computation for funds and structured vehicles.</rdfs:comment>
+        <rdf:type rdf:resource="http://www.example.org/financial-asset-management#ModelType"/>
+    </fam:ModelType>
+
+
+    <!-- =========================================================== -->
+    <!--   Controlled Vocabulary — Action Types                        -->
+    <!-- =========================================================== -->
+
+    <rdfs:Class rdf:about="http://www.example.org/financial-asset-management#ActionType">
+        <rdfs:label xml:lang="en">Action Type</rdfs:label>
+        <rdfs:comment xml:lang="en">
+            Controlled vocabulary for corporate action categories.
+            Members: StockSplit, CashDividend, RightsIssue, MergerAndAcquisition, SpinOff.
+        </rdfs:comment>
+    </rdfs:Class>
+
+    <fam:ActionType rdf:about="http://www.example.org/financial-asset-management#StockSplit">
+        <rdfs:label xml:lang="en">Stock Split</rdfs:label>
+        <rdf:type rdf:resource="http://www.example.org/financial-asset-management#ActionType"/>
+    </fam:ActionType>
+
+    <fam:ActionType rdf:about="http://www.example.org/financial-asset-management#CashDividend">
+        <rdfs:label xml:lang="en">Cash Dividend</rdfs:label>
+        <rdf:type rdf:resource="http://www.example.org/financial-asset-management#ActionType"/>
+    </fam:ActionType>
+
+    <fam:ActionType rdf:about="http://www.example.org/financial-asset-management#RightsIssue">
+        <rdfs:label xml:lang="en">Rights Issue</rdfs:label>
+        <rdf:type rdf:resource="http://www.example.org/financial-asset-management#ActionType"/>
+    </fam:ActionType>
+
+    <fam:ActionType rdf:about="http://www.example.org/financial-asset-management#MergerAndAcquisition">
+        <rdfs:label xml:lang="en">Merger and Acquisition</rdfs:label>
+        <rdf:type rdf:resource="http://www.example.org/financial-asset-management#ActionType"/>
+    </fam:ActionType>
+
+    <fam:ActionType rdf:about="http://www.example.org/financial-asset-management#SpinOff">
+        <rdfs:label xml:lang="en">Spin-Off</rdfs:label>
+        <rdf:type rdf:resource="http://www.example.org/financial-asset-management#ActionType"/>
+    </fam:ActionType>
+
+
+    <!-- =========================================================== -->
+    <!--   Object Properties (rdf:Property with domain and range)      -->
+    <!-- =========================================================== -->
+
+    <!-- contains : Portfolio --> Holding -->
+    <rdf:Property rdf:about="http://www.example.org/financial-asset-management#contains">
+        <rdfs:label xml:lang="en">contains</rdfs:label>
+        <rdfs:comment xml:lang="en">
+            Composition: a Portfolio is defined by the set of Holding instances
+            it aggregates. Cardinality: 0..* (not enforceable in RDFS).
+        </rdfs:comment>
+        <rdfs:domain rdf:resource="http://www.example.org/financial-asset-management#Portfolio"/>
+        <rdfs:range rdf:resource="http://www.example.org/financial-asset-management#Holding"/>
+    </rdf:Property>
+
+    <!-- referencesAsset : Holding --> FinancialAsset -->
+    <rdf:Property rdf:about="http://www.example.org/financial-asset-management#referencesAsset">
+        <rdfs:label xml:lang="en">references asset</rdfs:label>
+        <rdfs:comment xml:lang="en">
+            Links a Holding to the specific FinancialAsset it represents a position in.
+            Intended as a functional property (exactly one value per Holding).
+        </rdfs:comment>
+        <rdfs:domain rdf:resource="http://www.example.org/financial-asset-management#Holding"/>
+        <rdfs:range rdf:resource="http://www.example.org/financial-asset-management#FinancialAsset"/>
+    </rdf:Property>
+
+    <!-- hasPrice : FinancialAsset --> Price -->
+    <rdf:Property rdf:about="http://www.example.org/financial-asset-management#hasPrice">
+        <rdfs:label xml:lang="en">has price</rdfs:label>
+        <rdfs:comment xml:lang="en">
+            Associates a financial asset with its current or historical Price observations.
+        </rdfs:comment>
+        <rdfs:domain rdf:resource="http://www.example.org/financial-asset-management#FinancialAsset"/>
+        <rdfs:range rdf:resource="http://www.example.org/financial-asset-management#Price"/>
+    </rdf:Property>
+
+    <!-- valuedBy : FinancialAsset --> ValuationModel -->
+    <rdf:Property rdf:about="http://www.example.org/financial-asset-management#valuedBy">
+        <rdfs:label xml:lang="en">valued by</rdfs:label>
+        <rdfs:comment xml:lang="en">
+            Specifies the ValuationModel used to price the asset.
+        </rdfs:comment>
+        <rdfs:domain rdf:resource="http://www.example.org/financial-asset-management#FinancialAsset"/>
+        <rdfs:range rdf:resource="http://www.example.org/financial-asset-management#ValuationModel"/>
+    </rdf:Property>
+
+    <!-- mandatedBy : Portfolio --> InvestmentMandate -->
+    <rdf:Property rdf:about="http://www.example.org/financial-asset-management#mandatedBy">
+        <rdfs:label xml:lang="en">mandated by</rdfs:label>
+        <rdfs:comment xml:lang="en">
+            Links a Portfolio to its InvestmentMandate encoding objectives and constraints.
+        </rdfs:comment>
+        <rdfs:domain rdf:resource="http://www.example.org/financial-asset-management#Portfolio"/>
+        <rdfs:range rdf:resource="http://www.example.org/financial-asset-management#InvestmentMandate"/>
+    </rdf:Property>
+
+    <!-- subjectToAction : FinancialAsset --> CorporateAction -->
+    <rdf:Property rdf:about="http://www.example.org/financial-asset-management#subjectToAction">
+        <rdfs:label xml:lang="en">subject to action</rdfs:label>
+        <rdfs:comment xml:lang="en">
+            Indicates CorporateAction events affecting a financial asset.
+        </rdfs:comment>
+        <rdfs:domain rdf:resource="http://www.example.org/financial-asset-management#FinancialAsset"/>
+        <rdfs:range rdf:resource="http://www.example.org/financial-asset-management#CorporateAction"/>
+    </rdf:Property>
+
+    <!-- governedBy : Portfolio --> RegulatoryFramework -->
+    <rdf:Property rdf:about="http://www.example.org/financial-asset-management#governedBy">
+        <rdfs:label xml:lang="en">governed by</rdfs:label>
+        <rdfs:comment xml:lang="en">
+            Links a Portfolio to the RegulatoryFramework specifying its
+            jurisdiction and reporting obligations.
+        </rdfs:comment>
+        <rdfs:domain rdf:resource="http://www.example.org/financial-asset-management#Portfolio"/>
+        <rdfs:range rdf:resource="http://www.example.org/financial-asset-management#RegulatoryFramework"/>
+    </rdf:Property>
+
+    <!-- hasCash : Portfolio --> CashAccount -->
+    <rdf:Property rdf:about="http://www.example.org/financial-asset-management#hasCash">
+        <rdfs:label xml:lang="en">has cash</rdfs:label>
+        <rdfs:comment xml:lang="en">
+            Associates a Portfolio with its settlement and liquidity CashAccount.
+        </rdfs:comment>
+        <rdfs:domain rdf:resource="http://www.example.org/financial-asset-management#Portfolio"/>
+        <rdfs:range rdf:resource="http://www.example.org/financial-asset-management#CashAccount"/>
+    </rdf:Property>
+
+    <!-- hasPerformance : Portfolio --> PerformanceRecord -->
+    <rdf:Property rdf:about="http://www.example.org/financial-asset-management#hasPerformance">
+        <rdfs:label xml:lang="en">has performance</rdfs:label>
+        <rdfs:comment xml:lang="en">
+            Links a Portfolio to its PerformanceRecord for a given reporting period.
+        </rdfs:comment>
+        <rdfs:domain rdf:resource="http://www.example.org/financial-asset-management#Portfolio"/>
+        <rdfs:range rdf:resource="http://www.example.org/financial-asset-management#PerformanceRecord"/>
+    </rdf:Property>
+
+    <!-- hasRiskMetric : Portfolio --> PerformanceRecord -->
+    <rdf:Property rdf:about="http://www.example.org/financial-asset-management#hasRiskMetric">
+        <rdfs:label xml:lang="en">has risk metric</rdfs:label>
+        <rdfs:comment xml:lang="en">
+            Links a Portfolio to risk-adjusted metrics (e.g. Sharpe ratio,
+            max drawdown) captured in a PerformanceRecord.
+        </rdfs:comment>
+        <rdfs:domain rdf:resource="http://www.example.org/financial-asset-management#Portfolio"/>
+        <rdfs:range rdf:resource="http://www.example.org/financial-asset-management#PerformanceRecord"/>
+    </rdf:Property>
+
+    <!-- triggersAction : FinancialAsset --> AuditTrail -->
+    <rdf:Property rdf:about="http://www.example.org/financial-asset-management#triggersAction">
+        <rdfs:label xml:lang="en">triggers action</rdfs:label>
+        <rdfs:comment xml:lang="en">
+            Links a financial asset event to its corresponding AuditTrail
+            of provenance records.
+        </rdfs:comment>
+        <rdfs:domain rdf:resource="http://www.example.org/financial-asset-management#FinancialAsset"/>
+        <rdfs:range rdf:resource="http://www.example.org/financial-asset-management#AuditTrail"/>
+    </rdf:Property>
+
+    <!-- compliesWith : Portfolio --> RegulatoryFramework -->
+    <rdf:Property rdf:about="http://www.example.org/financial-asset-management#compliesWith">
+        <rdfs:label xml:lang="en">complies with</rdfs:label>
+        <rdfs:comment xml:lang="en">
+            Relates a Portfolio to the RegulatoryFramework it is required to
+            comply with (complements governedBy with explicit compliance semantics).
+        </rdfs:comment>
+        <rdfs:domain rdf:resource="http://www.example.org/financial-asset-management#Portfolio"/>
+        <rdfs:range rdf:resource="http://www.example.org/financial-asset-management#RegulatoryFramework"/>
+    </rdf:Property>
+
+    <!-- valuedAt : FinancialAsset --> Price -->
+    <rdf:Property rdf:about="http://www.example.org/financial-asset-management#valuedAt">
+        <rdfs:label xml:lang="en">valued at</rdfs:label>
+        <rdfs:comment xml:lang="en">
+            Associates an asset with a specific point-in-time Price instance
+            representing its fair value.
+        </rdfs:comment>
+        <rdfs:domain rdf:resource="http://www.example.org/financial-asset-management#FinancialAsset"/>
+        <rdfs:range rdf:resource="http://www.example.org/financial-asset-management#Price"/>
+    </rdf:Property>
+
+
+    <!-- =========================================================== -->
+    <!--   Datatype Properties                                         -->
+    <!-- =========================================================== -->
+
+    <!-- FinancialAsset -->
+    <rdf:Property rdf:about="http://www.example.org/financial-asset-management#assetId">
+        <rdfs:label xml:lang="en">asset ID</rdfs:label>
+        <rdfs:comment xml:lang="en">Unique identifier for a financial asset (e.g. ISIN). Functional.</rdfs:comment>
+        <rdfs:domain rdf:resource="http://www.example.org/financial-asset-management#FinancialAsset"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </rdf:Property>
+
+    <rdf:Property rdf:about="http://www.example.org/financial-asset-management#assetName">
+        <rdfs:label xml:lang="en">asset name</rdfs:label>
+        <rdfs:domain rdf:resource="http://www.example.org/financial-asset-management#FinancialAsset"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </rdf:Property>
+
+    <rdf:Property rdf:about="http://www.example.org/financial-asset-management#currency">
+        <rdfs:label xml:lang="en">currency</rdfs:label>
+        <rdfs:comment xml:lang="en">ISO 4217 currency code (e.g. USD, EUR, GBP).</rdfs:comment>
+        <rdfs:domain rdf:resource="http://www.example.org/financial-asset-management#FinancialAsset"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </rdf:Property>
+
+    <!-- Price -->
+    <rdf:Property rdf:about="http://www.example.org/financial-asset-management#priceValue">
+        <rdfs:label xml:lang="en">price value</rdfs:label>
+        <rdfs:comment xml:lang="en">The numeric value of the price observation. Functional.</rdfs:comment>
+        <rdfs:domain rdf:resource="http://www.example.org/financial-asset-management#Price"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+    </rdf:Property>
+
+    <rdf:Property rdf:about="http://www.example.org/financial-asset-management#priceTimestamp">
+        <rdfs:label xml:lang="en">price timestamp</rdfs:label>
+        <rdfs:comment xml:lang="en">Date and time at which the price observation was recorded. Functional.</rdfs:comment>
+        <rdfs:domain rdf:resource="http://www.example.org/financial-asset-management#Price"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime"/>
+    </rdf:Property>
+
+    <rdf:Property rdf:about="http://www.example.org/financial-asset-management#priceType">
+        <rdfs:label xml:lang="en">price type</rdfs:label>
+        <rdfs:comment xml:lang="en">Type of price drawn from the PriceType controlled vocabulary.</rdfs:comment>
+        <rdfs:domain rdf:resource="http://www.example.org/financial-asset-management#Price"/>
+        <rdfs:range rdf:resource="http://www.example.org/financial-asset-management#PriceType"/>
+    </rdf:Property>
+
+    <!-- Holding -->
+    <rdf:Property rdf:about="http://www.example.org/financial-asset-management#quantity">
+        <rdfs:label xml:lang="en">quantity</rdfs:label>
+        <rdfs:comment xml:lang="en">Number of units held (shares, notional, contracts, etc.).</rdfs:comment>
+        <rdfs:domain rdf:resource="http://www.example.org/financial-asset-management#Holding"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+    </rdf:Property>
+
+    <rdf:Property rdf:about="http://www.example.org/financial-asset-management#marketValue">
+        <rdfs:label xml:lang="en">market value</rdfs:label>
+        <rdfs:domain rdf:resource="http://www.example.org/financial-asset-management#Holding"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+    </rdf:Property>
+
+    <rdf:Property rdf:about="http://www.example.org/financial-asset-management#asOfDate">
+        <rdfs:label xml:lang="en">as of date</rdfs:label>
+        <rdfs:comment xml:lang="en">Valuation date of the holding snapshot.</rdfs:comment>
+        <rdfs:domain rdf:resource="http://www.example.org/financial-asset-management#Holding"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#date"/>
+    </rdf:Property>
+
+    <!-- PerformanceRecord -->
+    <rdf:Property rdf:about="http://www.example.org/financial-asset-management#periodStart">
+        <rdfs:label xml:lang="en">period start</rdfs:label>
+        <rdfs:domain rdf:resource="http://www.example.org/financial-asset-management#PerformanceRecord"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#date"/>
+    </rdf:Property>
+
+    <rdf:Property rdf:about="http://www.example.org/financial-asset-management#periodEnd">
+        <rdfs:label xml:lang="en">period end</rdfs:label>
+        <rdfs:domain rdf:resource="http://www.example.org/financial-asset-management#PerformanceRecord"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#date"/>
+    </rdf:Property>
+
+    <rdf:Property rdf:about="http://www.example.org/financial-asset-management#grossReturn">
+        <rdfs:label xml:lang="en">gross return</rdfs:label>
+        <rdfs:domain rdf:resource="http://www.example.org/financial-asset-management#PerformanceRecord"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+    </rdf:Property>
+
+    <rdf:Property rdf:about="http://www.example.org/financial-asset-management#netReturn">
+        <rdfs:label xml:lang="en">net return</rdfs:label>
+        <rdfs:domain rdf:resource="http://www.example.org/financial-asset-management#PerformanceRecord"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+    </rdf:Property>
+
+    <rdf:Property rdf:about="http://www.example.org/financial-asset-management#sharpeRatio">
+        <rdfs:label xml:lang="en">Sharpe ratio</rdfs:label>
+        <rdfs:domain rdf:resource="http://www.example.org/financial-asset-management#PerformanceRecord"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+    </rdf:Property>
+
+    <rdf:Property rdf:about="http://www.example.org/financial-asset-management#maxDrawdown">
+        <rdfs:label xml:lang="en">maximum drawdown</rdfs:label>
+        <rdfs:domain rdf:resource="http://www.example.org/financial-asset-management#PerformanceRecord"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+    </rdf:Property>
+
+    <!-- CorporateAction -->
+    <rdf:Property rdf:about="http://www.example.org/financial-asset-management#actionType">
+        <rdfs:label xml:lang="en">action type</rdfs:label>
+        <rdfs:comment xml:lang="en">Type of corporate action drawn from the ActionType controlled vocabulary.</rdfs:comment>
+        <rdfs:domain rdf:resource="http://www.example.org/financial-asset-management#CorporateAction"/>
+        <rdfs:range rdf:resource="http://www.example.org/financial-asset-management#ActionType"/>
+    </rdf:Property>
+
+    <rdf:Property rdf:about="http://www.example.org/financial-asset-management#exDate">
+        <rdfs:label xml:lang="en">ex-date</rdfs:label>
+        <rdfs:comment xml:lang="en">The ex-dividend or ex-action effective date of the corporate event.</rdfs:comment>
+        <rdfs:domain rdf:resource="http://www.example.org/financial-asset-management#CorporateAction"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#date"/>
+    </rdf:Property>
+
+    <!-- RegulatoryFramework -->
+    <rdf:Property rdf:about="http://www.example.org/financial-asset-management#jurisdiction">
+        <rdfs:label xml:lang="en">jurisdiction</rdfs:label>
+        <rdfs:domain rdf:resource="http://www.example.org/financial-asset-management#RegulatoryFramework"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </rdf:Property>
+
+    <rdf:Property rdf:about="http://www.example.org/financial-asset-management#effectiveDate">
+        <rdfs:label xml:lang="en">effective date</rdfs:label>
+        <rdfs:domain rdf:resource="http://www.example.org/financial-asset-management#RegulatoryFramework"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#date"/>
+    </rdf:Property>
+
+    <!-- Portfolio -->
+    <rdf:Property rdf:about="http://www.example.org/financial-asset-management#portfolioId">
+        <rdfs:label xml:lang="en">portfolio ID</rdfs:label>
+        <rdfs:comment xml:lang="en">Unique identifier for the portfolio. Functional.</rdfs:comment>
+        <rdfs:domain rdf:resource="http://www.example.org/financial-asset-management#Portfolio"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </rdf:Property>
+
+    <rdf:Property rdf:about="http://www.example.org/financial-asset-management#portfolioName">
+        <rdfs:label xml:lang="en">portfolio name</rdfs:label>
+        <rdfs:domain rdf:resource="http://www.example.org/financial-asset-management#Portfolio"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </rdf:Property>
+
+    <rdf:Property rdf:about="http://www.example.org/financial-asset-management#benchmarkIndex">
+        <rdfs:label xml:lang="en">benchmark index</rdfs:label>
+        <rdfs:comment xml:lang="en">Reference index against which portfolio performance is measured.</rdfs:comment>
+        <rdfs:domain rdf:resource="http://www.example.org/financial-asset-management#Portfolio"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </rdf:Property>
+
+    <!-- ValuationModel -->
+    <rdf:Property rdf:about="http://www.example.org/financial-asset-management#modelType">
+        <rdfs:label xml:lang="en">model type</rdfs:label>
+        <rdfs:comment xml:lang="en">Type of valuation model drawn from the ModelType controlled vocabulary.</rdfs:comment>
+        <rdfs:domain rdf:resource="http://www.example.org/financial-asset-management#ValuationModel"/>
+        <rdfs:range rdf:resource="http://www.example.org/financial-asset-management#ModelType"/>
+    </rdf:Property>
+
+    <rdf:Property rdf:about="http://www.example.org/financial-asset-management#valuationDate">
+        <rdfs:label xml:lang="en">valuation date</rdfs:label>
+        <rdfs:comment xml:lang="en">The date at which the valuation model is applied to compute fair value.</rdfs:comment>
+        <rdfs:domain rdf:resource="http://www.example.org/financial-asset-management#ValuationModel"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#date"/>
+    </rdf:Property>
+
+</rdf:RDF>
